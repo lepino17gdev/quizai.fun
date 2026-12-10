@@ -1,0 +1,102 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Stores user profile information and preferences.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "avatar": { "type": "string" },
+        "role": { "type": "string", "enum": ["free", "pro"] },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["id", "email"]
+    },
+    "ApiKey": {
+      "title": "API Key",
+      "description": "User custom Gemini API keys.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "key": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "name", "key"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Represents a quiz created by a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "questions": { "type": "array" },
+        "timeLimitType": { "type": "string", "enum": ["PER_QUESTION", "TOTAL_DURATION"] },
+        "totalDuration": { "type": "number" },
+        "mode": { "type": "string", "enum": ["BATTLE", "EXAM"] },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "number" },
+        "tags": { "type": "array" }
+      }
+    },
+    "PublicQuiz": {
+      "title": "Public Quiz",
+      "description": "Summary metadata for public quizzes.",
+      "type": "object",
+      "properties": {
+        "quizId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "tags": { "type": "array" },
+        "rating": { "type": "number" },
+        "ratingCount": { "type": "number" },
+        "playCount": { "type": "number" },
+        "bestScore": { "type": "number" },
+        "bestTime": { "type": "number" },
+        "createdAt": { "type": "number" }
+      }
+    },
+    "LeaderboardEntry": {
+      "title": "Leaderboard Entry",
+      "description": "Top score entry for a public quiz.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "score": { "type": "number" },
+        "timeTaken": { "type": "number" },
+        "playedAt": { "type": "number" }
+      }
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Information about the application users."
+    },
+    "api_keys/{keyId}": {
+      "schema": "ApiKey",
+      "description": "Stored API keys for users."
+    },
+    "quizzes/{quizId}": {
+      "schema": "Quiz",
+      "description": "Private and public quizzes created by users."
+    },
+    "public_quiz_stats/{quizId}": {
+      "schema": "PublicQuiz",
+      "description": "Summary statistics for public quizzes."
+    },
+    "public_quiz_stats/{quizId}/leaderboard/{playerId}": {
+      "schema": "LeaderboardEntry",
+      "description": "Leaderboard for a specific public quiz."
+    }
+  }
+}

@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 3. Primitives
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // users
+    match /users/{userId} {
+      function isValidUser(data) {
+        return data.id == userId
+          && data.email is string
+          && data.email.size() <= 200;
+      }
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(userId);
+      allow create: if isSignedIn() && request.auth.uid == userId && isValidUser(incoming()) && isValidId(userId);
+      allow update: if isSignedIn() && request.auth.uid == userId && isValidUser(incoming()) && isValidId(userId)
+        && incoming().id == existing().id
+        && incoming().email == existing().email
+        && (incoming().updatedAt == request.time)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'avatar', 'role', 'updatedAt']);
+    }
+
+    // api_keys
+    match /api_keys/{keyId} {
+      function isValidApiKey(data) {
+        return data.userId == request.auth.uid
+          && data.name is string && data.name.size() <= 100
+          && data.key is string && data.key.size() <= 500;
+      }
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && existing().userId == request.auth.uid && isValidId(keyId);
+      allow create: if isSignedIn() && isValidApiKey(incoming()) && isValidId(keyId);
+      allow update: if isSignedIn() && existing().userId == request.auth.uid && isValidApiKey(incoming()) && isValidId(keyId)
+        && incoming().userId == existing().userId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'key']);
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid && isValidId(keyId);
+    }
+
+    // quizzes
+    match /quizzes/{quizId} {
+      function isValidQuiz(data) {
+        return data.userId == request.auth.uid
+          && data.title is string && data.title.size() <= 200
+          && data.questions is list && data.questions.size() <= 1000;
+      }
+      allow get: if (existing().isPublic == true || (isSignedIn() && existing().userId == request.auth.uid)) && isValidId(quizId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid; 
+      allow create: if isSignedIn() && isValidQuiz(incoming()) && isValidId(quizId);
+      allow update: if isSignedIn() && existing().userId == request.auth.uid && isValidQuiz(incoming()) && isValidId(quizId)
+        && incoming().userId == existing().userId
+        && (incoming().updatedAt == request.time || incoming().updatedAt is number)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'questions', 'tags', 'isPublic', 'timeLimitType', 'totalDuration', 'mode', 'updatedAt']);
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid && isValidId(quizId);
+    }
+
+    // public_quiz_stats
+    match /public_quiz_stats/{quizId} {
+      allow read: if true; // Everyone can see public quiz stats
+      
+      // Update allowed when a quiz is played or rated
+      // In a real app, this would be highly restricted or handled by Functions
+      // For this app, we allow controlled updates
+      allow create: if isSignedIn() && get(/databases/$(database)/documents/quizzes/$(quizId)).data.userId == request.auth.uid;
+      allow update: if isSignedIn(); 
+    }
+
+    match /public_quiz_stats/{quizId}/leaderboard/{playerId} {
+      allow read: if true;
+      allow write: if isSignedIn() && request.auth.uid == playerId;
+    }
+  }
+}

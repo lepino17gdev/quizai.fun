@@ -1,0 +1,10 @@
+{
+  "name": "QuizAI - Multiplayer AI Quiz Platform",
+  "description": "An AI-powered quiz platform where you can create interactive quizzes from any content (PDFs, topics, text), host live multiplayer sessions (Battle & Exam modes), and discover community-made quizzes. Features Google Login, custom Gemini API keys, and real-time P2P gameplay.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
