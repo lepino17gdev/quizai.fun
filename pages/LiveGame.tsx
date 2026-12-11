@@ -597,27 +597,41 @@ const LiveGame: React.FC = () => {
 
   if (session.status === 'LEADERBOARD') {
     const sorted = [...session.participants].sort((a, b) => b.score - a.score);
+    const isLastQuestion = session.currentQuestionIndex >= shuffledQuestionsRef.current.length - 1;
     return (
-      <div className={`min-h-screen ${COLORS.blue} text-white p-8 flex flex-col items-center font-outfit relative overflow-hidden`}>
-        <h2 className="text-7xl font-black mb-16 tracking-tighter text-center">Scoreboard</h2>
-        <div className="w-full max-w-4xl bg-white/10 backdrop-blur-2xl rounded-[3rem] p-10 space-y-6 shadow-2xl border border-white/10">
+      <div className={`min-h-screen ${COLORS.blue} text-white p-6 sm:p-8 flex flex-col items-center font-outfit relative overflow-x-clip`}>
+        <h2 className="text-5xl sm:text-7xl font-black mb-10 sm:mb-14 tracking-tighter text-center">Scoreboard</h2>
+        <div className="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-8 lg:gap-12 items-start">
+          <div className="w-full bg-white/10 backdrop-blur-2xl rounded-[3rem] p-6 sm:p-10 space-y-4 sm:space-y-6 shadow-2xl border border-white/10">
             {sorted.map((p, i) => (
-                <div key={p.id} className="flex items-center justify-between bg-white/20 p-8 rounded-[2rem] border border-white/10 shadow-lg">
-                    <div className="flex items-center">
-                        <span className="w-16 text-5xl font-black text-white/30">{i + 1}</span>
-                        <span className="text-6xl mr-8 bg-white/20 p-5 rounded-3xl block shadow-inner">{p.avatar}</span>
-                        <span className="text-4xl font-black">{p.name}</span>
-                    </div>
-                    <div className="text-right">
-                        <span className="text-6xl font-black block leading-none tabular-nums">{p.score}</span>
-                        <span className="text-xs font-bold text-white/40 uppercase mt-2 tracking-widest">Points</span>
-                    </div>
+              <div key={p.id} className="flex items-center justify-between gap-4 bg-white/20 p-5 sm:p-8 rounded-[2rem] border border-white/10 shadow-lg">
+                <div className="flex items-center min-w-0 flex-1">
+                  <span className="w-12 sm:w-16 shrink-0 text-3xl sm:text-5xl font-black text-white/30">{i + 1}</span>
+                  <span className="text-4xl sm:text-6xl mr-4 sm:mr-8 bg-white/20 p-3 sm:p-5 rounded-3xl block shadow-inner shrink-0">{p.avatar}</span>
+                  <span className="text-2xl sm:text-4xl font-black truncate">{p.name}</span>
                 </div>
+                <div className="text-right shrink-0">
+                  <span className="text-4xl sm:text-6xl font-black block leading-none tabular-nums">{p.score}</span>
+                  <span className="text-xs font-bold text-white/40 uppercase mt-2 tracking-widest">Points</span>
+                </div>
+              </div>
             ))}
+          </div>
+
+          <div className="sticky bottom-6 lg:bottom-auto lg:top-8 lg:h-[calc(100vh-4rem)] flex flex-col items-center justify-center z-20">
+            <div className="w-full bg-white/10 backdrop-blur-xl rounded-[2.5rem] p-6 border border-white/15 shadow-2xl flex flex-col items-center text-center gap-4">
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-blue-100/80">
+                Question {session.currentQuestionIndex + 1} of {shuffledQuestionsRef.current.length}
+              </p>
+              <button
+                onClick={handleNextQuestion}
+                className="w-full bg-white text-blue-600 px-10 py-8 rounded-[2rem] font-black text-2xl sm:text-3xl hover:bg-slate-50 shadow-2xl transition-all active:scale-95"
+              >
+                {isLastQuestion ? 'FINAL PODIUM' : 'NEXT QUESTION'}
+              </button>
+            </div>
+          </div>
         </div>
-        <button onClick={handleNextQuestion} className="mt-16 bg-white text-blue-600 px-20 py-8 rounded-[2.5rem] font-black text-4xl hover:bg-slate-50 shadow-2xl transition-all active:scale-95">
-          {session.currentQuestionIndex < shuffledQuestionsRef.current.length - 1 ? 'NEXT QUESTION' : 'FINAL PODIUM'}
-        </button>
       </div>
     );
   }
