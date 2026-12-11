@@ -618,7 +618,7 @@ const LiveGame: React.FC = () => {
             ))}
           </div>
 
-          <div className="sticky bottom-6 lg:bottom-auto lg:top-8 lg:h-[calc(100vh-4rem)] flex flex-col items-center justify-center z-20">
+          <div className="fixed bottom-6 lg:bottom-auto lg:top-8 lg:h-[calc(100vh-4rem)] flex flex-col items-center justify-center z-20">
             <div className="w-full bg-white/10 backdrop-blur-xl rounded-[2.5rem] p-6 border border-white/15 shadow-2xl flex flex-col items-center text-center gap-4">
               <p className="text-xs font-black uppercase tracking-[0.2em] text-blue-100/80">
                 Question {session.currentQuestionIndex + 1} of {shuffledQuestionsRef.current.length}
